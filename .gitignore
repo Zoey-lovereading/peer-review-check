@@ -1,0 +1,7 @@
+# Keep local manuscripts, answer keys and exported adjudications out of Git.
+/private/
+/review-results*.json
+/review-A*.txt
+/review-B*.txt
+/.env
+/.DS_Store
