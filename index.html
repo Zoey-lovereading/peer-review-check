@@ -1,118 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>审稿校验台 · AI 同行评审盲测</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <a href="#main" class="skip-link">跳到工作区</a>
-  <header class="masthead">
-    <div class="frame masthead-inner">
-      <span class="brand"><span class="mark" aria-hidden="true"></span>审稿校验台</span>
-      <span class="local-label">本地工作区</span>
-    </div>
-  </header>
-  <main id="main" class="frame" tabindex="-1">
-    <div class="intro">
-      <h1>AI 同行评审盲测</h1>
-      <p>用两份匿名稿件检验同一个审稿模型，记录它发现了哪些错误，又误报了哪些问题。</p>
-    </div>
-    <div id="notice" class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
-    <noscript><p class="notice">请在浏览器中启用 JavaScript，以生成匿名稿件和计算盲测结果。</p></noscript>
-
-    <section id="setup" class="panel" aria-labelledby="setup-title">
-      <div class="panel-heading">
-        <div>
-          <h2 id="setup-title">准备盲测材料</h2>
-          <p>用同一篇文章制作两版，保留段落号、公式号或表格行号，方便回查。</p>
-        </div>
-        <button type="button" id="example" class="button secondary">载入示例</button>
-      </div>
-      <div class="panel-body">
-        <div class="manuscripts">
-          <div class="field">
-            <label for="clean">原稿</label>
-            <textarea id="clean" rows="8" aria-describedby="clean-hint" placeholder="粘贴原稿正文…" spellcheck="false" autocomplete="off"></textarea>
-            <small id="clean-hint">保留原始内容，用于对照模型的误报。</small>
-          </div>
-          <div class="field">
-            <label for="variant">注入错误的稿件</label>
-            <textarea id="variant" rows="8" aria-describedby="variant-hint" placeholder="粘贴加入已知错误后的完整正文…" spellcheck="false" autocomplete="off"></textarea>
-            <small id="variant-hint">删除修订痕迹、答案提示和可识别版本的标题。</small>
-          </div>
-        </div>
-        <div class="field key-field">
-          <label for="runConfig">模型与配置（选填，随评测报告导出）</label>
-          <textarea id="runConfig" rows="1" placeholder="例如：模型版本、推理档位、能否检索原文和运行代码"></textarea>
-          <label for="key">错误答案表</label>
-          <small id="key-hint">仅供揭盲核对。每行填写“类别|位置|错误描述”，类别可选一般、数学、数值、引用。</small>
-          <textarea id="key" rows="3" class="mono" aria-describedby="key-hint" placeholder="数值|结果第 2 段|6/20 被写成 60%，应为 30%" spellcheck="false" autocomplete="off"></textarea>
-        </div>
-      </div>
-      <div class="panel-footer">
-        <span>建议先用示例走完一次流程。</span>
-        <button type="button" id="resume" class="button secondary" hidden>回到当前盲测</button>
-        <button type="button" id="start" class="button primary">生成匿名盲测</button>
-      </div>
-    </section>
-
-    <section id="work" class="panel" aria-labelledby="work-title" hidden>
-      <div class="panel-heading">
-        <div>
-          <h2 id="work-title">独立盲审</h2>
-          <p>每版使用单独的新对话，保持模型、参数和工具权限一致。只发送对应的审稿提示词。</p>
-        </div>
-        <button type="button" id="back" class="button secondary">返回材料</button>
-      </div>
-      <div class="panel-body">
-        <div class="version-field">
-          <label for="version">当前匿名稿</label>
-          <select id="version">
-            <option value="A">匿名稿 A</option>
-            <option value="B">匿名稿 B</option>
-          </select>
-        </div>
-        <div class="audit-columns">
-          <div class="field audit-field">
-            <label for="prompt">审稿提示词与稿件</label>
-            <textarea id="prompt" rows="10" readonly spellcheck="false"></textarea>
-            <div class="controls">
-              <button type="button" id="copy" class="button primary">复制提示词</button>
-              <button type="button" id="download" class="button secondary">下载为文本</button>
-            </div>
-          </div>
-          <div class="field audit-field">
-            <label for="report">该稿的模型输出</label>
-            <textarea id="report" rows="10" class="mono" aria-describedby="report-hint" placeholder="粘贴模型返回的 JSON 数组…" spellcheck="false" autocomplete="off"></textarea>
-            <div class="controls">
-              <button type="button" id="import" class="button secondary">导入本版结果</button>
-              <small id="report-hint">无意见请填 <code>[]</code>。</small>
-            </div>
-          </div>
-        </div>
-        <div class="results">
-          <div class="results-heading">
-            <div>
-              <h3>揭盲与人工核验</h3>
-              <p>两版结果导入后，逐条对照答案，标记命中、误报或其他真实问题。</p>
-            </div>
-            <button type="button" id="reveal" class="button secondary" disabled>揭盲核验</button>
-          </div>
-          <div id="findings" class="findings"></div>
-          <div id="scores" class="scores" aria-live="polite" hidden></div>
-        </div>
-      </div>
-      <div class="panel-footer">
-        <span>刷新或关闭页面前，请先导出需要保留的结果。</span>
-        <button type="button" id="reportExport" class="button secondary" disabled>导出评测报告</button>
-      </div>
-    </section>
-    <footer class="footnote">本页在浏览器本地处理文本。将提示词粘贴到外部模型时，其中包含所选稿件的正文。</footer>
-  </main>
-  <script src="core.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>审稿校验台 · 多模型评测</title><link rel="stylesheet" href="style.css">
+<style>
+section+section{margin-top:22px}.card{border-top:1px solid var(--edge);padding:16px 0}.card strong{color:var(--green)}.field{margin-top:8px}.field input{padding:7px}.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}summary{cursor:pointer;color:var(--green)}.notice{position:sticky;top:0;z-index:2}#matrix th{white-space:nowrap}#matrix{overflow-x:auto}.scoreline{padding:10px 0;border-top:1px solid var(--edge)}.scoreline select{margin:4px 8px 4px 0}.locked{opacity:.8}a{color:#235741}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head>
+<body><header class="masthead"><div class="frame masthead-inner"><span class="brand"><i class="mark"></i>审稿校验台</span><span>本地工作区</span></div></header>
+<main class="frame"><div class="intro"><h1>AI 审稿模型评测</h1><p>审核四处改动，用同一份测试稿比较各模型发现问题和修正问题的能力。</p></div><div id="notice" class="notice" role="status"></div>
+<section class="panel"><div class="panel-heading"><h2>1　制作测试稿</h2><button id="demo" class="button secondary">载入教学示例</button></div>
+<div class="panel-body"><label class="field">导入原稿<input id="file" type="file" accept=".docx,.txt,.md"></label>
+<label class="field">原稿正文（建议 2–3 页，可直接粘贴）<textarea id="source" rows="7"></textarea></label>
+<p id="importNote" class="footnote"></p><button id="propose" class="button primary">提出四类改动</button>
+<div id="edits"></div><div id="approveBar" hidden><p>逐条确认改动能由原稿或原始文献证伪。自动提议未找到合适片段时，可自行填写。</p><button id="generate" class="button primary">确认四项并生成测试稿</button></div>
+<div id="output" hidden><details><summary>查看已生成的测试稿</summary><pre id="testText"></pre></details>
+<div class="controls"><button id="saveText" class="button secondary">下载匿名测试稿</button><button id="copyPrompt" class="button primary">复制盲审指令和测试稿</button><button id="reset" class="button secondary">开始新评测</button></div>
+<textarea id="payload" aria-label="盲审指令和测试稿" readonly hidden></textarea></div></div></section>
+<section class="panel"><div class="panel-heading"><h2>2　导入模型报告并评分</h2></div><div class="panel-body">
+<p id="hint">确认测试稿后即可添加报告。每个模型使用独立对话与同一份盲审指令。</p>
+<fieldset id="reportForm" disabled style="border:0;padding:0;margin:0">
+<label class="field">模型名称、版本或轮次<input id="model" placeholder="例如 模型 A · 第 1 轮"></label>
+<label class="field">导入报告文件（可选）<input id="reportFile" type="file" accept=".md,.txt,.docx"></label>
+<label class="field">模型报告<textarea id="report" rows="5" placeholder="粘贴 位置｜问题｜证据｜修改建议 的 Markdown 表格。没有发现时填写“无”。"></textarea></label>
+<button id="add" class="button primary">添加报告并评分</button></fieldset>
+<div id="matrix" class="scores" hidden></div><div id="details"></div>
+<button id="export" class="button secondary" hidden>保存评测项目与评分（含原稿和答案）</button><label class="field">继续已保存的评测<input id="restore" type="file" accept=".json"></label></div></section>
+<footer class="footnote">文档和报告仅在当前浏览器页面中处理。刷新前请导出测试稿和评分。<a href="legacy.html">旧版 A/B 盲测</a></footer>
+</main><script src="benchmark.js"></script><script src="document-input.js"></script><script src="workbench.js"></script></body></html>

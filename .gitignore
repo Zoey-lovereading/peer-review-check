@@ -1,5 +1,7 @@
 # Keep local manuscripts, answer keys and exported adjudications out of Git.
 /private/
+/审稿评测项目*.json
+/待审稿件*.txt
 /review-results*.json
 /review-A*.txt
 /review-B*.txt

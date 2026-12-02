@@ -39,7 +39,7 @@ class Element {
 
 function openWorkbench(randomValue) {
   const ids = new Map();
-  for (const match of source('index.html').matchAll(/<(\w+)\b([^<>]*\bid="([^"]+)"[^<>]*)>/g)) {
+  for (const match of source('legacy.html').matchAll(/<(\w+)\b([^<>]*\bid="([^"]+)"[^<>]*)>/g)) {
     const el = new Element(match[1]);
     el.id = match[3];
     el.hidden = /\bhidden\b/.test(match[2]);
