@@ -6,6 +6,8 @@ section+section{margin-top:22px}.card{border-top:1px solid var(--edge);padding:1
 </style></head>
 <body><header class="masthead"><div class="frame masthead-inner"><span class="brand"><i class="mark"></i>审稿校验台</span><span>本地工作区</span></div></header>
 <main class="frame"><div class="intro"><h1>AI 审稿模型评测</h1><p>审核四处改动，用同一份测试稿比较各模型发现问题和修正问题的能力。</p></div><div id="notice" class="notice" role="status"></div>
+<div class="controls"><button id="copyTemplate" class="button primary">一键复制盲审指令</button></div>
+<details id="templatePreview" style="margin:12px 0 20px"><summary>查看指令全文</summary><textarea id="template" aria-label="盲审指令全文" rows="12" readonly></textarea></details>
 <section class="panel"><div class="panel-heading"><h2>1　制作测试稿</h2><button id="demo" class="button secondary">载入教学示例</button></div>
 <div class="panel-body"><label class="field">导入原稿<input id="file" type="file" accept=".docx,.txt,.md"></label>
 <label class="field">原稿正文（建议 2–3 页，可直接粘贴）<textarea id="source" rows="7"></textarea></label>
@@ -24,4 +26,4 @@ section+section{margin-top:22px}.card{border-top:1px solid var(--edge);padding:1
 <div id="matrix" class="scores" hidden></div><div id="details"></div>
 <button id="export" class="button secondary" hidden>保存评测项目与评分（含原稿和答案）</button><label class="field">继续已保存的评测<input id="restore" type="file" accept=".json"></label></div></section>
 <footer class="footnote">文档和报告仅在当前浏览器页面中处理。刷新前请导出测试稿和评分。<a href="legacy.html">旧版 A/B 盲测</a></footer>
-</main><script src="benchmark.js"></script><script src="document-input.js"></script><script src="workbench.js"></script></body></html>
+</main><script src="benchmark.js?v=3"></script><script src="document-input.js"></script><script src="workbench.js?v=3"></script></body></html>

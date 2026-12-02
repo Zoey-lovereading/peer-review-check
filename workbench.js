@@ -48,11 +48,26 @@
   function lock(){
     $("source").readOnly=true;for(const id of ["file","demo","propose"])$(id).disabled=true;
     $("approveBar").hidden=true;$("output").hidden=false;$("reportForm").disabled=false;$("export").hidden=false;
-    $("testText").textContent=testText;$("payload").value=B.prompt+"\n\n"+testText;
+    $("testText").textContent=testText;$("payload").value=B.prompt+"\n"+testText;
     showEdits();scores();$("hint").textContent="输入一个模型名称及其四列报告，点击评分。继续添加下一个模型即可横向比较。";
   }
   on("generate","click",()=>{testText=B.generate($("source").value,edits);lock();tell("测试稿已生成。本轮所有模型将使用同一份测试稿。");});
-  on("copyPrompt","click",async()=>{try{await navigator.clipboard.writeText($("payload").value);tell("已复制同一份盲审指令和匿名测试稿。");}catch{$("payload").hidden=false;$("payload").select();tell("已选中指令与稿件，按 Ctrl+C 即可复制。");}});
+  $("template").value = B.prompt + "\n在这里粘贴其中一版正文，保留原有段落、图表和公式编号。";
+  async function copyReview(field, message) {
+    try {
+      await navigator.clipboard.writeText(field.value);
+    } catch {
+      if (field.id === "template") $("templatePreview").open = true;
+      field.hidden = false;
+      field.focus();
+      field.select();
+      tell("已选中全文，按 Ctrl+C 即可复制。");
+      if (!document.execCommand?.("copy")) return;
+    }
+    tell(message);
+  }
+  on("copyTemplate", "click", () => copyReview($("template"), "已复制盲审指令，可在【待审稿件】下粘贴正文。"));
+  on("copyPrompt", "click", () => copyReview($("payload"), "已复制盲审指令和匿名测试稿。"));
   on("saveText","click",()=>download("待审稿件.txt",testText,"text/plain;charset=utf-8"));
   on("reset","click",()=>{if(confirm("清空本轮材料和报告？请先保存评测项目。"))location.reload();});
   on("reportFile","change",async()=>{const f=$("reportFile").files[0];if(f){const d=await readDocument(f);if($("reportFile").files[0]===f)$("report").value=d.text;}});
