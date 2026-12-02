@@ -8,13 +8,22 @@ section+section{margin-top:22px}.card{border-top:1px solid var(--edge);padding:1
 <main class="frame"><div class="intro"><h1>AI 审稿模型评测</h1><p>审核四处改动，用同一份测试稿比较各模型发现问题和修正问题的能力。</p></div><div id="notice" class="notice" role="status"></div>
 <div class="controls"><button id="copyTemplate" class="button primary">一键复制盲审指令</button></div>
 <details id="templatePreview" style="margin:12px 0 20px"><summary>查看指令全文</summary><textarea id="template" aria-label="盲审指令全文" rows="12" readonly></textarea></details>
+<section class="panel"><div class="panel-heading"><h2>评测记录</h2><button id="reset" class="button secondary">新建评测</button></div>
+<div class="panel-body">
+<label class="field">调回本机记录<select id="history" style="max-width:100%"></select></label>
+<label class="field">当前评测名称<input id="title" maxlength="80" placeholder="默认使用原稿首行"></label>
+<p id="saved" role="status">提出四类改动后，原稿、改动和审核进度会自动保存到当前浏览器。</p>
+<div class="inline"><button id="export" class="button secondary" hidden>导出评测备份（含答案）</button>
+<button id="removeRecord" class="button secondary" hidden>删除当前本机记录</button></div>
+<label class="field">导入评测备份<input id="restore" type="file" accept=".json"></label>
+</div></section>
 <section class="panel"><div class="panel-heading"><h2>1　制作测试稿</h2><button id="demo" class="button secondary">载入教学示例</button></div>
 <div class="panel-body"><label class="field">导入原稿<input id="file" type="file" accept=".docx,.txt,.md"></label>
 <label class="field">原稿正文（建议 2–3 页，可直接粘贴）<textarea id="source" rows="7"></textarea></label>
 <p id="importNote" class="footnote"></p><button id="propose" class="button primary">提出四类改动</button>
 <div id="edits"></div><div id="approveBar" hidden><p>逐条确认改动能由原稿或原始文献证伪。自动提议未找到合适片段时，可自行填写。</p><button id="generate" class="button primary">确认四项并生成测试稿</button></div>
 <div id="output" hidden><details><summary>查看已生成的测试稿</summary><pre id="testText"></pre></details>
-<div class="controls"><button id="saveText" class="button secondary">下载匿名测试稿</button><button id="copyPrompt" class="button primary">复制盲审指令和测试稿</button><button id="reset" class="button secondary">开始新评测</button></div>
+<div class="controls"><button id="saveText" class="button secondary">下载匿名测试稿</button><button id="copyPrompt" class="button primary">复制盲审指令和测试稿</button></div>
 <textarea id="payload" aria-label="盲审指令和测试稿" readonly hidden></textarea></div></div></section>
 <section class="panel"><div class="panel-heading"><h2>2　导入模型报告并评分</h2></div><div class="panel-body">
 <p id="hint">确认测试稿后即可添加报告。每个模型使用独立对话与同一份盲审指令。</p>
@@ -22,8 +31,10 @@ section+section{margin-top:22px}.card{border-top:1px solid var(--edge);padding:1
 <label class="field">模型名称、版本或轮次<input id="model" placeholder="例如 模型 A · 第 1 轮"></label>
 <label class="field">导入报告文件（可选）<input id="reportFile" type="file" accept=".md,.txt,.docx"></label>
 <label class="field">模型报告<textarea id="report" rows="5" placeholder="粘贴 位置｜问题｜证据｜修改建议 的 Markdown 表格。没有发现时填写“无”。"></textarea></label>
+<details><summary>核对本次评分的四处改动</summary><div id="targets"></div></details>
+<label class="inline" style="margin:16px 0"><input id="matched" type="checkbox"><span id="matchLabel">我确认报告对应当前测试稿</span></label>
 <button id="add" class="button primary">添加报告并评分</button></fieldset>
 <div id="matrix" class="scores" hidden></div><div id="details"></div>
-<button id="export" class="button secondary" hidden>保存评测项目与评分（含原稿和答案）</button><label class="field">继续已保存的评测<input id="restore" type="file" accept=".json"></label></div></section>
-<footer class="footnote">文档和报告仅在当前浏览器页面中处理。刷新前请导出测试稿和评分。<a href="legacy.html">旧版 A/B 盲测</a></footer>
-</main><script src="benchmark.js?v=3"></script><script src="document-input.js"></script><script src="workbench.js?v=3"></script></body></html>
+</div></section>
+<footer class="footnote">本机记录含原稿和答案。换设备、浏览器或访问地址前，请导出备份。<a href="legacy.html">旧版 A/B 盲测</a></footer>
+</main><script src="benchmark.js?v=3"></script><script src="document-input.js"></script><script src="workbench.js?v=4"></script></body></html>
